@@ -98,7 +98,61 @@ public:
 private:
 };
 
+
+void print_python_list(const std::string& name, unsigned min_val, unsigned max_val, Dice_Base* d, unsigned rolls) {
+    std::cout << name << " = [";
+    for (unsigned v = min_val; v <= max_val; ++v) {
+        std::cout << value_probability(v, d, rolls);
+        if (v < max_val) std::cout << ", ";
+    }
+    std::cout << "]\n";
+}
+
+
+
 int main(){
+
+    const unsigned ROLLS = 100000;
+
+    // 1. Случайная величина [1, 100] (разные seed для независимости)
+    Dice d100_base(100, 101);
+    Dice d100_pen_src(100, 202);
+    Dice d100_bon_src(100, 303);
+
+    Peantly_Dice d100_penalty(&d100_pen_src);
+    Bonus_Dice d100_bonus(&d100_bon_src);
+
+    print_python_list("d100_normal",  1, 100, &d100_base,    ROLLS);
+    print_python_list("d100_penalty", 1, 100, &d100_penalty, ROLLS);
+    print_python_list("d100_bonus",   1, 100, &d100_bonus,   ROLLS);
+
+    std::cout << "\n";
+
+    // 2. ThreeDicePool из трёх кубиков [1, 6] (возможные суммы от 3 до 18)
+    Dice p1(6, 11), p2(6, 22), p3(6, 33);
+    ThreeDicePool pool_base(&p1, &p2, &p3);
+
+    Dice p4(6, 44), p5(6, 55), p6(6, 66);
+    ThreeDicePool pool_pen_src(&p4, &p5, &p6);
+    Peantly_Dice pool_penalty(&pool_pen_src);
+
+    Dice p7(6, 77), p8(6, 88), p9(6, 99);
+    ThreeDicePool pool_bon_src(&p7, &p8, &p9);
+    Bonus_Dice pool_bonus(&pool_bon_src);
+
+    print_python_list("pool_normal",  3, 18, &pool_base,    ROLLS);
+    print_python_list("pool_penalty", 3, 18, &pool_penalty, ROLLS);
+    print_python_list("pool_bonus",   3, 18, &pool_bonus,   ROLLS);
+
+
+    // Задание 3
+    Dice d100_double_src(100, 777);
+    Double_Dice dd(&d100_double_src);
+
+    std::cout << "Expected value Double_Dice: " << Expected_value(&dd, 100000) << "\n\n";
+
+    print_python_list("dd_probs", 2, 200, &dd, 100000);
+    return 0;
     /*//PART_1
     std::cout << "1" << std::endl;
     Dice * D1 = new Dice(6, 9);
@@ -116,7 +170,7 @@ int main(){
     delete D1;
     delete D2;*/
 
-    //PART_2
+    /*//PART_2
     Dice* D1 = new Dice(100, 1);
     Dice* D2 = new Dice(100, 1);
     Peantly_Dice PD(D1);
@@ -134,10 +188,10 @@ int main(){
     //}
     for(int i = 0; i < 30; i++){
         std::cout << "\n" << value_probability(i, &TD, 100000);
-    }
+    }*/
 
 
-   /*std::cout << "0" << std::endl;
+    /*std::cout << "0" << std::endl;
     Dice* D = new Dice(100, 1);
     //std::cout << "1" << std::endl;
     Double_Dice DD(D);

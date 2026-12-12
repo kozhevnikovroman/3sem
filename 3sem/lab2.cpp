@@ -40,7 +40,7 @@ public:
     }
 
     //деструктор
-    virtual ~Grid(){
+    ~Grid(){
         delete[] data;
     }
 
@@ -60,6 +60,7 @@ public:
 
     //перемещение
     Grid<T>& operator=(Grid<T>&& other){
+        if (this == &other){return *this;}
         delete[] data;
         size_x = other.size_x;
         size_y = other.size_y;
@@ -72,7 +73,7 @@ public:
 
 
 
-    T operator()(size_type x_id, size_type y_id) const{
+    const T operator()(size_type x_id, size_type y_id) const{
         return data[size_y * x_id + y_id];
     }
 
@@ -81,6 +82,10 @@ public:
     }
 
     T* operator[](size_type x_id){
+        return ((data + size_y * x_id));
+    }
+
+    const T* operator[](size_type x_id) const{
         return ((data + size_y * x_id));
     }
 
@@ -95,6 +100,11 @@ private:
 
 };
 
+struct Test {
+    Test(int) {}
+    Test() = delete;
+};
+
 int main(){
     int a = 3;
     Grid<int> g1(a);
@@ -106,10 +116,11 @@ int main(){
     Grid<int> g4 = g2;
     std::cout << "g4: " << g4[2][2] << std::endl;
     g4 = std::move(g1);
-    std::cout << "g4: " << g4(0, 0) << std::endl;
-    g4 = g3;
+    //std::cout << "g4: " << g4(0, 0) << std::endl;
+    //g4 = g3;
     std::cout << "g3: " << g3(3, 5) << std::endl;
-    std::cout << "g4: " << g4(3, 5) << std::endl;
+    g4(2,2) = 7;
+    std::cout << "g4: " << g4[2] << std::endl;
 
     Grid<float> g(2, 3, 0.0f);
     assert(3 == g.get_y_size());

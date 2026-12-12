@@ -37,6 +37,7 @@ public:
     }
 
     Grid<T, N>& operator=(const Grid<T, N>& other){
+        if (this == &other){return *this;}
         size_last = other.size_last;
         delete[] data;
         data = new Grid<T, N - 1>[other.size_last];
@@ -46,6 +47,7 @@ public:
     }
 
     Grid<T, N>& operator=(Grid<T, N>&& other){
+        if (this == &other){return *this;}
         delete[] data;
         size_last = other.size_last;
         data = other.data;
@@ -114,11 +116,12 @@ public:
         other.size_last = 0;
     }
 
-    virtual ~Grid(){
+    ~Grid(){
         delete[] data;
     }
 
     Grid<T, 1>& operator=(const Grid<T, 1>& other){
+        if (this == &other){return *this;}
         size_last = other.size_last;
         delete[] data;
         data = new T[other.size_last];
@@ -138,7 +141,7 @@ public:
 
 
 
-    T operator()(size_type last_id) const{
+    const T& operator()(size_type last_id) const{
         return data[last_id];
     }
 
@@ -146,7 +149,7 @@ public:
         return data[last_id];
     }
 
-    T operator[] (size_type last_id) const{
+    const T& operator[] (size_type last_id) const{
         return data[last_id];
     }
 
@@ -163,8 +166,17 @@ private:
 
 };
 
+template <typename T>
+void swap(T& a, T& b){
+    T c = std::move(a); 
+    a = std::move(b);
+    b = std::move(c);
+}
 
 int main(){
+    int a = 1, b = 2;
+    swap(a,b);
+    std::cout<<a<<" "<<b;
     Grid<float,3> const g3(1.0f, 2, 3, 4);
     assert(1.0f == g3(1, 1, 1));
     Grid<float,2> g2(2.0f, 2, 5);
